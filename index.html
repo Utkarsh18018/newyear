@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year Surprise</title>
+    <style>
+        :root {
+            --bg-color: #0f021a;
+            --accent: #ff4d94;
+            --gold: #ffd700;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background: radial-gradient(circle at center, #2e1065, #000);
+            color: white;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            padding: 20px;
+        }
+
+        .hidden { opacity: 0; pointer-events: none; transform: scale(0.9); }
+
+        /* --- SCREEN 1: HEART --- */
+        .heart-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            cursor: pointer;
+            margin: 20px;
+        }
+
+        svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+
+        .bg-circle { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+        
+        .progress-circle {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 4;
+            stroke-dasharray: 440;
+            stroke-dashoffset: 440;
+            transition: stroke-dashoffset 2s linear;
+        }
+
+        .heart-icon {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 50px;
+        }
+
+        .holding .progress-circle { stroke-dashoffset: 0; }
+
+        /* --- SCREEN 2: SWIPE CARDS --- */
+        .card-stack {
+            position: relative;
+            width: 250px;
+            height: 350px;
+            margin-top: 30px;
+        }
+
+        .card {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.5s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .card:nth-child(1) { background: #ff7675; z-index: 3; }
+        .card:nth-child(2) { background: #74b9ff; z-index: 2; transform: translateY(10px) scale(0.95); }
+        .card:nth-child(3) { background: #a29bfe; z-index: 1; transform: translateY(20px) scale(0.9); }
+
+        .gift-box {
+            font-size: 100px;
+            z-index: 0;
+            display: none;
+            cursor: pointer;
+            animation: bounce 2s infinite;
+        }
+
+        /* --- SCREEN 3: GOLDEN TICKET --- */
+        .ticket {
+            background: #1a1a1a;
+            border: 2px dashed var(--gold);
+            padding: 40px 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+            max-width: 300px;
+        }
+        .ticket h2 { color: var(--gold); letter-spacing: 2px; }
+
+        /* --- SCREEN 4: GALLERY --- */
+        .photo-frame {
+            width: 300px;
+            height: 300px;
+            border: 10px solid white;
+            background: #ddd;
+            transform: rotate(-3deg);
+            cursor: pointer;
+        }
+        .photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- SCREEN 5: LETTER --- */
+        .envelope {
+            width: 300px;
+            height: 400px;
+            background: white;
+            color: #333;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            text-align: left;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+
+        @keyframes bounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        .photo-frame {
+  width: 300px;
+  height: 300px;
+  border: 10px solid white;
+  background: #111;
+  transform: rotate(-3deg);
+  cursor: pointer;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.photo-frame img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+    </style>
+</head>
+<body>
+
+    <section id="s1" class="screen">
+        <h1>A little surprise for you</h1>
+        <p style="margin-bottom: 20px;">Before this year begins</p>
+        <div class="heart-container" id="heartBtn">
+            <svg>
+                <circle class="bg-circle" cx="75" cy="75" r="70"></circle>
+                <circle class="progress-circle" cx="75" cy="75" r="70"></circle>
+            </svg>
+            <div class="heart-icon">❤️</div>
+        </div>
+        <p>Tap and Hold</p>
+    </section>
+
+    <section id="s2" class="screen hidden">
+        <h1>Something is waiting for you</h1>
+        <p>Move the distractions aside</p>
+        <div class="card-stack">
+            <div class="card" onclick="swipe(this)">☁️<br>Bad Days</div>
+            <div class="card" onclick="swipe(this)">💼<br>Work</div>
+            <div class="card" onclick="swipe(this)">🧠<br>Stress</div>
+            <div class="gift-box" id="gift" onclick="next(2)">🎁</div>
+        </div>
+    </section>
+
+    <section id="s3" class="screen hidden">
+        <div class="ticket">
+            <p>ADMIT ONE</p>
+            <h2>GOLDEN TICKET</h2>
+            <hr style="margin: 15px 0; border: 0.5px solid gold;">
+            <p>"Unlimited Love & Smiles"</p>
+            <p style="font-size: 12px; margin-top: 20px;">VALID FOR EVERY DAY AHEAD</p>
+        </div>
+        <button onclick="next(3)" style="margin-top: 30px; padding: 10px 20px; background: var(--gold); border: none; border-radius: 5px; cursor: pointer;">CLAIM TICKET</button>
+    </section>
+
+    <section id="s4" class="screen hidden">
+        <h1>Some moments from this year</h1>
+        <div class="photo-frame" onclick="changePhoto()">
+           <img id="galleryImg" src="images/1.jpeg" alt="Memory">
+
+        </div>
+        <p style="margin-top: 20px;">Tap photo to continue</p>
+    </section>
+
+    <section id="s5" class="screen hidden">
+        <div class="envelope">
+            <h2 style="color: var(--accent);">Happy New Year 2026 MAGGIE!</h2>
+
+<p>I hope this year brings you calm mornings, peaceful nights, and little moments that make you smile without any reason.</p>
+<br>
+
+<p>I hope you find happiness in the smallest things — in quiet smiles, gentle laughter, and moments that feel warm even on ordinary days.</p>
+<br>
+
+<p>No matter what this year holds for you, I want you to always feel supported, valued, and truly understood — not just when things are easy, but especially when they are not.</p>
+<br>
+
+<p>When life feels heavy or overwhelming, I hope you remember that you are never alone and that someone is always rooting for you.</p>
+<br>
+
+<p>May every challenge you face turn into strength, every doubt turn into confidence, and every setback become a lesson that makes you stronger.</p>
+<br>
+
+<p>You deserve a year filled with happiness — with moments that feel light, warm, and meaningful, and days that leave your heart a little fuller than before.</p>
+<br>
+
+<p>I hope this year allows you to grow, to heal, and to dream freely, knowing that you are appreciated exactly for who you are.</p>
+<br>
+
+<p>And beyond just this year, I wish to start every day with you in my thoughts, end every night wishing you peace, and welcome every new year with you by my side.</p>
+<br>
+
+<p>As long as life allows, I want to be someone who stays, who cares deeply, and who chooses you — today, tomorrow, and in all the years to come.</p>
+<br>
+
+<p>Wishing you a truly beautiful New Year, filled with love, comfort, and endless smiles ✨</p>
+<br>
+<p>My every second is a new second My every day is a new day my every month is a new month and my every year is a new year until you are with me....</p>
+<br>
+<p><b>- Your RK</b></p>
+</div>
+    </section>
+
+    <script>
+        // 1. Heart Hold Logic
+        const heartBtn = document.getElementById('heartBtn');
+        let timer;
+
+        heartBtn.onpointerdown = () => {
+            heartBtn.classList.add('holding');
+            timer = setTimeout(() => next(1), 2000);
+        };
+
+        heartBtn.onpointerup = () => {
+            heartBtn.classList.remove('holding');
+            clearTimeout(timer);
+        };
+
+        // 2. Swipe Logic
+        let swipedCount = 0;
+        function swipe(el) {
+            el.style.transform = "translateX(500px) rotate(45deg)";
+            el.style.opacity = "0";
+            swipedCount++;
+            if(swipedCount === 3) {
+                document.getElementById('gift').style.display = "block";
+            }
+        }
+
+        // 3. Gallery Logic
+        const photos = [
+
+  "images/1.jpeg",
+  "images/2.jpeg",
+  "images/3.jpeg",
+  "images/4.jpeg",
+  "images/5.jpeg",
+"images/6.jpeg",
+"images/7.jpeg",
+"images/8.jpeg",
+"images/9.jpeg",
+"images/10.jpeg",
+"images/11.jpeg",
+"images/12.jpeg"];
+
+        let photoIdx = 0;
+        function changePhoto() {
+            photoIdx++;
+            if(photoIdx < photos.length) {
+                document.getElementById('galleryImg').src = photos[photoIdx];
+            } else {
+                next(4);
+            }
+        }
+
+        // Navigation
+        function next(current) {
+            document.getElementById(`s${current}`).classList.add('hidden');
+            document.getElementById(`s${current+1}`).classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
